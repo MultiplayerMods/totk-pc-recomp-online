@@ -16,10 +16,16 @@ Release (docs/installer.md "Release layout"), root = the unpacked folder:
                             without one the game is built at -O1
     totk.ini.example
     VERSION                 the release version, one line
-    temp/                   the default temp folder (created)
     modrelay/recomp/        the ModRelay recomp toolkit (ModRelay's backends/recomp), for a ModRelay mod
                             (docs/modrelay.md); modrelay/hub/ holds the ModRelay Hub (Hub.dll, steam_api64.dll) and
                             its licences, copied next to totk.exe with such a mod. Windows only
+
+Build kit (Windows release): the setup copies the release folder without TotK-Setup.exe into <install>/build-kit
+(KIT_ITEMS, steps.py Kit) and runs every later step from it, so the game's rebuild for its mods
+(build-cache/rebuild.txt, relative to the install folder) needs neither the setup folder nor its path: the setup can be
+deleted and the install folder moved. The kit is a release folder itself (release_layout). The temp folder with the
+rebuild's working state (gen/, build/, the lift cache) is <install>/build-cache/work (TEMP_IN_DEST), so it moves
+with the install and survives a newer setup's kit.
 
 Linux release (the AppImage's folder, docs/installer.md "Linux release"): python/bin/python3 (python-build-standalone,
 with tkinter), llvm/ with clang, lld and llvm-ar plus llvm/sysroot (the glibc headers and libraries the game links
@@ -29,10 +35,12 @@ Dev mode, root = a repository checkout (no python/python.exe): build/py314-embed
 Python the release ships, with the same packages), else this Python; toolchain/llvm-mingw-*/ and toolchain/deps-mingw;
 runtime/ as the sources with build/install-rtlib/libtotkrt.a and libtotkrt-v2.a (tools/build_game.py --make-runtime-lib
 --out build/install-rtlib, once per --cpu); MSYS2 UCRT64 ninja.exe; toolchain/hactool; build/xlate/totk_xlate.exe; the shader list from
-refs/MacNativeGames; build/pgo/pgo-<v>.profdata when there is one; build/install-temp; the ModRelay toolkit and Hub
-of the [modrelay] table of config.local.toml (`sdk`, the ModRelay checkout, and `hub`). The version is VERSION with -dev and the commit: 0.1.0-dev+973c626. On Linux,
-dev mode takes clang, lld and ninja from PATH and the system's libraries (no deps folder, no SDL3 copy).
+refs/MacNativeGames; build/pgo/pgo-<v>.profdata when there is one; build/install-temp/<install name>-<hash>; the
+ModRelay toolkit and Hub of the [modrelay] table of config.local.toml (`sdk`, the ModRelay checkout, and `hub`). The
+version is VERSION with -dev and the commit: 0.1.0-dev+973c626. Dev mode and the Linux release install no build kit:
+the repository, or the AppImage file, is what the rebuild runs. On Linux, dev mode takes clang, lld and ninja from PATH and the system's libraries (no deps folder, no SDL3 copy).
 """
+import hashlib
 import os
 import shutil
 import subprocess
@@ -45,6 +53,14 @@ WIN = os.name == 'nt'
 EXE = '.exe' if WIN else ''
 UCRT = Path(r'C:\msys64\ucrt64\bin')
 SUPPORTED = ('1.2.1', '1.4.3', '1.1.0')   # updates the installer builds; the check identifies the player's by hash
+KIT = 'build-kit'   # the build kit's folder in the install folder
+# What the build kit holds of a release folder (tools/make_release.py writes them): all but TotK-Setup.exe. licenses/
+# and THIRD_PARTY_NOTICES.md go along with the binaries they cover.
+KIT_ITEMS = ('python', 'llvm', 'runtime', 'bin', 'recomp', 'tools', 'data', 'installer', 'licenses',
+             'THIRD_PARTY_NOTICES.md', 'totk.ini.example', 'VERSION')
+# The temp folder inside the install folder, for a layout that names none (every release); the check step does not
+# count it when it requires an empty install folder. Linux keeps the name its installs already use.
+TEMP_IN_DEST = Path('build-cache', 'work') if WIN else Path('.setup-temp')
 
 
 def version_tag(version):
@@ -148,9 +164,10 @@ def release_layout(root):
         pgo_dir=root / 'data' if WIN else None,
         modrelay=root / 'modrelay' / 'recomp' if WIN else None,
         modrelay_hub=root / 'modrelay' / 'hub' if WIN else None,
-        # Linux: None, the install folder's .setup-temp (installer/cli.py): the AppImage is mounted read-only, and on
-        # a Steam Deck /home is often too full for the generated C while the install folder is on the SD card
-        temp=root / 'temp' if WIN else None,
+        # None: the install folder's TEMP_IN_DEST (temp_for). Windows: the rebuild's working state stays with the install
+        # and its build kit. Linux: the AppImage is mounted read-only, and on a Steam Deck /home is often too full for
+        # the generated C while the install folder is on the SD card
+        temp=None,
         sysroot=None if WIN else root / 'llvm' / 'sysroot')
 
 
@@ -210,3 +227,28 @@ def find(root=None):
     """The layout of root (default: the folder above this package)."""
     root = Path(root or Path(__file__).resolve().parent.parent).resolve()
     return release_layout(root) if is_release(root) else dev_layout(root)
+
+
+def uses_kit(layout):
+    """True when the setup installs a build kit (Windows release); dev mode and the Linux AppImage run from where they
+    are."""
+    return WIN and not layout.dev
+
+
+def kit_folder(dest):
+    return Path(dest) / KIT
+
+
+def temp_folder(base, dest):
+    """One temp folder per install folder below a shared base (dev mode, --temp), so two installs never share
+    generated files."""
+    # Parent directories differing only in case are separate on POSIX; Windows aliases keep their existing tag.
+    destination = str(dest)
+    tag = hashlib.sha256((destination.lower() if WIN else destination).encode()).hexdigest()[:8]
+    return base / f'{dest.name or "root"}-{tag}'
+
+
+def temp_for(layout, dest, override=None):
+    """The temp folder of a run on dest: below --temp or the layout's, else TEMP_IN_DEST in the install folder."""
+    base = override or layout.temp
+    return temp_folder(Path(base).resolve(), dest) if base else dest / TEMP_IN_DEST

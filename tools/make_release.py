@@ -394,7 +394,7 @@ def collect_licenses(out):
 
 
 def build_modrelay(out):
-    """modrelay/recomp (the toolkit, without its tests) and modrelay/hub (Hub.dll, steam_api64.dll and the licences
+    """modrelay/recomp (the toolkit, without its tests) and modrelay/hub (RemoteHub.dll, Hub.dll, steam_api64.dll and the licences
     the Hub ships with), which installer/layout.py maps."""
     src = unpack('modrelay-src') / f'ModRelay-{MODRELAY_VERSION}'
     kit = src / 'backends' / 'recomp'
@@ -403,9 +403,11 @@ def build_modrelay(out):
     for name in ('modrelay-recomp.py', 'README.md'):
         shutil.copy2(kit / name, dst / 'recomp' / name)
     win = unpack('modrelay-win')
-    for name in ('Hub.dll', 'steam_api64.dll', 'LICENSE'):
+    for name in ('RemoteHub.dll', 'Hub.dll', 'steam_api64.dll', 'LICENSE'):
         (dst / 'hub').mkdir(parents=True, exist_ok=True)
-        shutil.copy2(win / name, dst / 'hub' / name)
+        # RemoteHub.dll: ModRelay releases after 1.0.0.
+        if name != 'RemoteHub.dll' or (win / name).is_file():
+            shutil.copy2(win / name, dst / 'hub' / name)
     copy_tree(win / 'licenses', dst / 'hub' / 'licenses')
     shutil.copy2(src / 'LICENSE', out / 'licenses' / 'ModRelay-LICENSE.txt')
 

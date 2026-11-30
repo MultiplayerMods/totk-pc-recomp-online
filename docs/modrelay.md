@@ -24,7 +24,7 @@ A later run of the setup on the same folder keeps the mod; empty the field to bu
    - the toolkit: clone the repository, `git clone https://github.com/MultiplayerMods/ModRelay C:\ModRelay`;
    - the Hub (optional): unpack `ModRelay-<version>-Windows-x64.zip` from
      [ModRelay's releases](https://github.com/MultiplayerMods/ModRelay/releases/latest), for example into
-     `C:\ModRelay\Release\Win`. Its `Hub.dll` and `steam_api64.dll` are copied next to `totk.exe`.
+     `C:\ModRelay\Release\Win`. Its `RemoteHub.dll`, `Hub.dll` and `steam_api64.dll` are copied next to `totk.exe`.
 3. Add to `config.local.toml`:
 
    ```toml
@@ -66,7 +66,9 @@ What the script writes, beside the ordinary build and without touching the extra
 - **SDK calls.** The mod calls the functions `main` imports through what `main` was linked to, so the port's host
   implementations (`nn::fs`, `nn::swkbd`, `nn::account`) serve it as they serve the game.
 - **Network.** A mod built for a recompilation has no network code of its own: it exchanges its data through memory
-  buses that the ModRelay Hub, running in this process, relays. `runtime/modrelay.c` opens the Hub's window when
-  `Hub.dll` is next to `totk.exe`; otherwise run ModRelay's `Launcher.exe` and pick `totk.exe`.
+  buses that the ModRelay Hub, running in this process, relays. `runtime/modrelay.c` starts the Hub when it is next to
+  `totk.exe`: `RemoteHub.dll`, driven from the game's multiplayer menu without a window of its own, else `Hub.dll` and
+  its window. Both export the same entry, so either file works under either name. Without them, run ModRelay's
+  `Launcher.exe` and pick `totk.exe`.
 
 A build without `modrelay_recomp.h` in its generated folder (an ordinary build) runs nothing of this.

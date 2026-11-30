@@ -1263,7 +1263,7 @@ def cheats_status(ctx):
 MODRELAY_PATCH = 'modrelay-patch.json'
 TITLE_ID = '0100F2C0115B6000'   # Tears of the Kingdom
 MODRELAY_EXEFS = 'modrelay/exefs'   # in the install folder: the ExeFS with the mod's patch applied
-HUB_FILES = ('Hub.dll', 'steam_api64.dll')
+HUB_FILES = ('RemoteHub.dll', 'Hub.dll', 'steam_api64.dll')
 
 
 def modrelay_patch(ctx):
@@ -1529,8 +1529,9 @@ class Compile(Step):
 
     @staticmethod
     def hub(ctx):
-        """The ModRelay Hub's files to put next to totk.exe: with a ModRelay mod, runtime/modrelay.c opens the Hub at
-        start when Hub.dll is there. Without them the player opens the Hub with ModRelay's Launcher."""
+        """The ModRelay Hub's files to put next to totk.exe: with a ModRelay mod, runtime/modrelay.c starts the Hub at
+        start, RemoteHub.dll (driven from the game's menu) else Hub.dll. Without them the player opens the Hub with
+        ModRelay's Launcher."""
         if modrelay_patch(ctx) is None:
             return ()
         folder = ctx.layout.modrelay_hub

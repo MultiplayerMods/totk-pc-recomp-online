@@ -36,7 +36,7 @@ from build_game import DISPLAY_VERSIONS, work_dir  # noqa: E402
 
 # What a build folder keeps from the ordinary build: the prepared shaders and pipelines, and the settings.
 CARRIED = ('shader-cache', 'pipeline-*.bin', 'shader-*.bin', 'seed-*.bin', 'totk.ini')
-HUB_FILES = ('Hub.dll', 'steam_api64.dll')
+HUB_FILES = ('RemoteHub.dll', 'Hub.dll', 'steam_api64.dll')
 say = modrelay.say
 
 

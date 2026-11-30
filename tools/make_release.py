@@ -74,7 +74,7 @@ MSYS2 = 'https://repo.msys2.org/mingw/ucrt64/'
 SDL_VERSION = '3.4.20'
 LLVM_VERSION = '20261020'
 MNG_COMMIT = 'b75be8cfa704df3701e86130c8ced268e79d6b11'   # MacNativeGames, the shader list (refs/MacNativeGames)
-MODRELAY_VERSION = '1.0.0'   # ModRelay (github.com/MultiplayerMods/ModRelay), the recomp toolkit and the Hub
+MODRELAY_VERSION = '1.1.0'   # ModRelay (github.com/MultiplayerMods/ModRelay), the recomp toolkit and the Hub
 # name: (url, sha256)
 PINS = {
     'python-embed': ('https://www.python.org/ftp/python/3.14.9/python-3.14.9-embed-amd64.zip',
@@ -104,12 +104,16 @@ PINS = {
             '44c81162337915afecda3185f66fd98268a54454580b2717080c9dfef57fe781'),
     'zstd': (MSYS2 + 'mingw-w64-ucrt-x86_64-zstd-1.5.7-2-any.pkg.tar.zst',   # static libzstd.a (runtime/resolution.c)
              'dbdb8427280046a2b41697780aa4c52983b708082b0da4755951dc3bea96ca89'),
-    # ModRelay: the recomp toolkit from the tag's sources, the Hub from its Windows release
+    # ModRelay: the recomp toolkit from the tag's sources, the Hub from its Windows release (its Linux release for the
+    # AppImage, tools/make_release_linux.py)
     'modrelay-src': (f'https://github.com/MultiplayerMods/ModRelay/archive/refs/tags/v{MODRELAY_VERSION}.tar.gz',
-                     '79b3367b8a515eeffaf25b17a1a372629cf7a1f09a0134e04cffca25bac2b857'),
+                     '29422e3721c05c5593425fa3a24f05e2d168795684b96d55a17269f30905d339'),
     'modrelay-win': (f'https://github.com/MultiplayerMods/ModRelay/releases/download/v{MODRELAY_VERSION}/'
                      f'ModRelay-{MODRELAY_VERSION}-Windows-x64.zip',
-                     '09200f47e6b01b435d33a1a4b5cf04fda3afe224cae7fe524ebe4d7d5c3e38e8'),
+                     '4b481b9667d1e991e086b768427247053dd1983cc42cc2247fdc7680a5df86d9'),
+    'modrelay-linux': (f'https://github.com/MultiplayerMods/ModRelay/releases/download/v{MODRELAY_VERSION}/'
+                       f'ModRelay-{MODRELAY_VERSION}-Linux-x64.tar.gz',
+                       '7505e04acda4d013b5ee87ad24b38eb9014552e2b8dd5944d1f4dd8d6ad07413'),
 }
 # The component MSI inside the python.org installer that carries Tcl/Tk and tkinter (Burn names its payloads a0..a27).
 TCLTK_PAYLOAD = ('a12', 'ac87609db3f715404dd41a989c2f1706ea1512f3d86217f938d11c63af8eb505')
@@ -393,22 +397,25 @@ def collect_licenses(out):
         shutil.copy2(out / 'llvm' / name, lic / 'llvm-mingw-LICENSE.txt')
 
 
-def build_modrelay(out):
-    """modrelay/recomp (the toolkit, without its tests) and modrelay/hub (RemoteHub.dll, Hub.dll, steam_api64.dll and the licences
-    the Hub ships with), which installer/layout.py maps."""
+def build_modrelay(out, linux=False):
+    """modrelay/recomp (the toolkit, without its tests) and modrelay/hub (the Hub of ModRelay's Windows release:
+    RemoteHub.dll, Hub.dll, steam_api64.dll; of its Linux release: RemoteHub.so, libsteam_api.so; and the licences the
+    Hub ships with), which installer/layout.py maps."""
     src = unpack('modrelay-src') / f'ModRelay-{MODRELAY_VERSION}'
     kit = src / 'backends' / 'recomp'
     dst = out / 'modrelay'
     copy_tree(kit / 'modrelay_recomp', dst / 'recomp' / 'modrelay_recomp', lambda r: '__pycache__' in r)
     for name in ('modrelay-recomp.py', 'README.md'):
         shutil.copy2(kit / name, dst / 'recomp' / name)
-    win = unpack('modrelay-win')
-    for name in ('RemoteHub.dll', 'Hub.dll', 'steam_api64.dll', 'LICENSE'):
-        (dst / 'hub').mkdir(parents=True, exist_ok=True)
+    # The Linux archive holds its files in Linux/.
+    hub = unpack('modrelay-linux') / 'Linux' if linux else unpack('modrelay-win')
+    names = ('RemoteHub.so', 'libsteam_api.so') if linux else ('RemoteHub.dll', 'Hub.dll', 'steam_api64.dll')
+    (dst / 'hub').mkdir(parents=True, exist_ok=True)
+    for name in (*names, 'LICENSE'):
         # RemoteHub.dll: ModRelay releases after 1.0.0.
-        if name != 'RemoteHub.dll' or (win / name).is_file():
-            shutil.copy2(win / name, dst / 'hub' / name)
-    copy_tree(win / 'licenses', dst / 'hub' / 'licenses')
+        if name != 'RemoteHub.dll' or (hub / name).is_file():
+            shutil.copy2(hub / name, dst / 'hub' / name)
+    copy_tree(hub / 'licenses', dst / 'hub' / 'licenses')
     shutil.copy2(src / 'LICENSE', out / 'licenses' / 'ModRelay-LICENSE.txt')
 
 

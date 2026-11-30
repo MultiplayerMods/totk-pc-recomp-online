@@ -3,8 +3,8 @@
 // modrelay_recomp.h (the ModRelay toolkit's integration report) next to layout.h in the generated folder. The mod's
 // constructors are not in any init_array the game runs: they run here once, after the game's DT_INIT, as rtld would
 // run DT_INIT. A mod exchanges its data with other players through memory buses that the ModRelay Hub finds in this
-// process. The Hub is a Windows DLL started here when it is next to the executable: RemoteHub.dll, driven from the
-// game's own menu (no window), else Hub.dll, with a window of its own.
+// process. The Hub is started here when it is next to the executable: RemoteHub.dll (RemoteHub.so on Linux), driven
+// from the game's own menu (no window), else, on Windows, Hub.dll, with a window of its own.
 // Without modrelay_recomp.h (an ordinary build) nothing here runs.
 #include <string.h>
 
@@ -38,26 +38,37 @@ int rt_modrelay_ctor_state(const RtLoaded *m, uint32_t *state) {
     return 1;
 }
 
-#if MODRELAY_INITS && defined(_WIN32)
-// Both Hubs export OpenHubWindow, which starts them on a thread of their own and returns (ModRelay host/window.cpp,
-// host/remote.cpp): whichever file is there, renamed or not, starts.
+#if MODRELAY_INITS
+// The Hubs export OpenHubWindow, which starts them on a thread of their own and returns (ModRelay host/window.cpp,
+// host/remote.cpp): whichever file is there, renamed or not, starts. On Linux only the remote Hub runs in the game's
+// process; the Hub's window is ModRelay's Launcher, attached to the game.
+#ifdef _WIN32
+typedef unsigned long (*OpenHub)(void *);
+static const char *const hub_names[] = {"RemoteHub.dll", "Hub.dll"};
+#define HUB_FILES "RemoteHub.dll or Hub.dll"
+#else
+typedef int (*OpenHub)(void *);
+static const char *const hub_names[] = {"RemoteHub.so"};
+#define HUB_FILES "RemoteHub.so"
+#endif
 static void open_hub(void) {
-    static const char *const names[] = {"RemoteHub.dll", "Hub.dll"};
     char path[1024];
     if (!plat_exe_path(path, sizeof path)) return;
-    char *dir = strrchr(path, '\\');
+    char *dir = strrchr(path, '/');
+    char *back = strrchr(path, '\\');
+    if (back && (!dir || back > dir)) dir = back;
     if (!dir) return;
-    for (unsigned i = 0; i < sizeof names / sizeof *names; i++) {
-        if ((size_t)(dir + 1 - path) + strlen(names[i]) + 1 > sizeof path) return;
-        strcpy(dir + 1, names[i]);
+    for (unsigned i = 0; i < sizeof hub_names / sizeof *hub_names; i++) {
+        if ((size_t)(dir + 1 - path) + strlen(hub_names[i]) + 1 > sizeof path) return;
+        strcpy(dir + 1, hub_names[i]);
         void *hub = plat_lib_open(path);
         if (!hub) continue;
-        unsigned long (*open)(void *) = (unsigned long (*)(void *))plat_lib_sym(hub, "OpenHubWindow");
-        unsigned long error = open ? open(NULL) : 1;
-        rt_log("modrelay: %s %s", names[i], error ? "found without a Hub to start" : "started");
+        OpenHub open = (OpenHub)plat_lib_sym(hub, "OpenHubWindow");
+        int error = open ? open(NULL) != 0 : 1;
+        rt_log("modrelay: %s %s", hub_names[i], error ? "found without a Hub to start" : "started");
         return;
     }
-    rt_log("modrelay: no Hub (RemoteHub.dll or Hub.dll) next to the executable: open the Launcher on this process");
+    rt_log("modrelay: no Hub (" HUB_FILES ") next to the executable: open the Launcher on this process");
 }
 #else
 static void open_hub(void) {}

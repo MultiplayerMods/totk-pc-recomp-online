@@ -422,7 +422,7 @@ class App:
         self.label(grid, 'ui.firmware').grid(row=i, column=0, sticky='w', pady=gap, padx=(0, dpi.px(12)))
         ttk.Entry(grid, textvariable=self.vars['firmware']).grid(row=i, column=1, sticky='ew', pady=gap)
         self.button(grid, 'ui.browse', self.pick_firmware).grid(row=i, column=2, padx=(dpi.px(8), 0))
-        if self.layout.modrelay:   # ModRelay mods: the Windows release only (installer/layout.py)
+        if self.layout.modrelay:   # ModRelay mods: releases that carry ModRelay (installer/layout.py)
             i += 1
             self.label(grid, 'ui.modrelay').grid(row=i, column=0, sticky='w', pady=gap, padx=(0, dpi.px(12)))
             ttk.Entry(grid, textvariable=self.vars['modrelay']).grid(row=i, column=1, sticky='ew', pady=gap)

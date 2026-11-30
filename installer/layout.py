@@ -91,7 +91,7 @@ class Layout:
     runtime_lib_v2: Path | None = None   # libtotkrt-v2.a: the runtime for CPUs without AVX2 (build_game.py --cpu v2)
     pgo_dir: Path | None = None       # pgo-<v>.profdata (tools/pgo.py); None: no profiles (Linux)
     modrelay: Path | None = None      # the ModRelay recomp toolkit; None: no ModRelay mods (Linux)
-    modrelay_hub: Path | None = None  # Hub.dll and steam_api64.dll, copied next to totk.exe with a ModRelay mod
+    modrelay_hub: Path | None = None  # the Hub (steps.HUB_FILES), copied next to totk.exe with a ModRelay mod
 
     @property
     def clang(self):
@@ -162,8 +162,8 @@ def release_layout(root):
         dlls=(root / 'bin' / 'SDL3.dll', root / 'bin' / 'libopus-0.dll') if WIN else (root / 'bin' / 'libSDL3.so.0',),
         shader_list=root / 'data' / 'shader_list.tsv', ini_example=root / 'totk.ini.example',
         pgo_dir=root / 'data' if WIN else None,
-        modrelay=root / 'modrelay' / 'recomp' if WIN else None,
-        modrelay_hub=root / 'modrelay' / 'hub' if WIN else None,
+        modrelay=root / 'modrelay' / 'recomp',
+        modrelay_hub=root / 'modrelay' / 'hub',
         # None: the install folder's TEMP_IN_DEST (temp_for). Windows: the rebuild's working state stays with the install
         # and its build kit. Linux: the AppImage is mounted read-only, and on a Steam Deck /home is often too full for
         # the generated C while the install folder is on the SD card

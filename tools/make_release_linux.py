@@ -586,6 +586,7 @@ def main():
     build_python(out, llvm, sysroot)
     mr.build_sources(out, {})   # no profiles: the Linux setup compiles without one (installer/layout.py, pgo_dir)
     collect_licenses(out, sysroot)
+    mr.build_modrelay(out, linux=True)
     build_entry(out)
     mr.check_folder(out)
     check_glibc(out)

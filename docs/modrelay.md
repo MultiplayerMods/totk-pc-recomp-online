@@ -10,10 +10,11 @@ their game files.
 
 ## With the setup (players)
 
-The Windows setup ([installer.md](installer.md)) has a "ModRelay mod" field: pick the mod's `Recomp\<mod>` folder (the
-one with `modrelay-patch.json`), downloaded with the mod. The setup applies the patch to a copy of the ExeFS
-(`modrelay\exefs` in the install folder), builds the game with the mod and puts the ModRelay Hub next to `totk.exe`.
-The release carries ModRelay's recomp toolkit and Hub (`modrelay\` of the release, pinned in `tools/make_release.py`).
+The setup ([installer.md](installer.md), Windows and Linux) has a "ModRelay mod" field: pick the mod's
+`Recomp\<mod>` folder (the one with `modrelay-patch.json`), downloaded with the mod. The setup applies the patch to a
+copy of the ExeFS (`modrelay\exefs` in the install folder), builds the game with the mod and puts the ModRelay Hub next
+to `totk.exe`. The releases carry ModRelay's recomp toolkit and Hub (`modrelay\` of the release, pinned in
+`tools/make_release.py`: the Hub of ModRelay's Windows release, or of its Linux release for the AppImage).
 A later run of the setup on the same folder keeps the mod; empty the field to build the game without it.
 
 ## Build from source
@@ -22,9 +23,10 @@ A later run of the setup on the same folder keeps the mod; empty the field to bu
    its prepared shaders.
 2. Get ModRelay:
    - the toolkit: clone the repository, `git clone https://github.com/MultiplayerMods/ModRelay C:\ModRelay`;
-   - the Hub (optional): unpack `ModRelay-<version>-Windows-x64.zip` from
-     [ModRelay's releases](https://github.com/MultiplayerMods/ModRelay/releases/latest), for example into
-     `C:\ModRelay\Release\Win`. Its `RemoteHub.dll`, `Hub.dll` and `steam_api64.dll` are copied next to `totk.exe`.
+   - the Hub (optional): unpack `ModRelay-<version>-Windows-x64.zip` (Linux: `ModRelay-<version>-Linux-x64.tar.gz`)
+     from [ModRelay's releases](https://github.com/MultiplayerMods/ModRelay/releases/latest), for example into
+     `C:\ModRelay\Release\Win`. Its `RemoteHub.dll`, `Hub.dll` and `steam_api64.dll` (Linux: `RemoteHub.so` and
+     `libsteam_api.so`) are copied next to `totk.exe`.
 3. Add to `config.local.toml`:
 
    ```toml
@@ -68,7 +70,8 @@ What the script writes, beside the ordinary build and without touching the extra
 - **Network.** A mod built for a recompilation has no network code of its own: it exchanges its data through memory
   buses that the ModRelay Hub, running in this process, relays. `runtime/modrelay.c` starts the Hub when it is next to
   `totk.exe`: `RemoteHub.dll`, driven from the game's multiplayer menu without a window of its own, else `Hub.dll` and
-  its window. Both export the same entry, so either file works under either name. Without them, run ModRelay's
-  `Launcher.exe` and pick `totk.exe`.
+  its window. Both export the same entry, so either file works under either name. On Linux, `RemoteHub.so` runs in the
+  game's process the same way; the Hub's window there is ModRelay's `Launcher`, attached to the game. Without them,
+  run ModRelay's `Launcher` and pick the game.
 
 A build without `modrelay_recomp.h` in its generated folder (an ordinary build) runs nothing of this.

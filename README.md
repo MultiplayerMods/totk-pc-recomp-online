@@ -106,12 +106,13 @@ Requirements: as on Windows, plus Linux 6.7 or later and glibc 2.34 or later (Ub
 
 ### Online play (ModRelay mods)
 
-Windows only. Online play goes through a [ModRelay](https://github.com/MultiplayerMods/ModRelay) mod, which this
+Windows and Linux. Online play goes through a [ModRelay](https://github.com/MultiplayerMods/ModRelay) mod, which this
 repository and its releases never include: download the mod yourself, as you dump your game yourself.
 
 1. Get the mod's recompilation patch: its `Recomp\<mod>` folder, with `modrelay-patch.json`.
 2. In the setup, pick that folder in *ModRelay mod (optional)*. The setup builds the mod into the game and puts the
-   ModRelay Hub next to `totk.exe`; the Hub opens with the game.
+   ModRelay Hub next to the game (`RemoteHub.dll`, or `RemoteHub.so` on Linux); the game starts it and you play from
+   its *Multiplayer* menu entry.
 3. To remove the mod, run the setup again on the same folder with the field empty.
 
 Building from source instead: [docs/modrelay.md](docs/modrelay.md).

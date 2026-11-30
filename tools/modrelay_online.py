@@ -6,7 +6,7 @@ lift, and a build of its own beside the ordinary one.
 
 The [modrelay] table of config.local.toml gives the defaults: `sdk` (the ModRelay checkout, whose backends/recomp
 holds the toolkit), `patch` (the mod's Recomp/<mod> folder: modrelay-patch.json and exefs/<module>) and `hub` (the
-folder of Hub.dll and steam_api64.dll). The steps (tools/modrelay.py), none of which writes the extracted ExeFS:
+folder of ModRelay's Hub: HUB_FILES). The steps (tools/modrelay.py), none of which writes the extracted ExeFS:
 
 1. layout: the extracted ExeFS plus the mod's module, through recomp/layout.py, which alone decides module bases.
 2. apply: the toolkit writes main with the mod's hooks and the module with its hook slots and module table into
@@ -21,6 +21,7 @@ The build reads the RomFS and keeps its saves where the ordinary build does (too
 Standard library, recomp/ and the toolkit only.
 """
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -36,7 +37,8 @@ from build_game import DISPLAY_VERSIONS, work_dir  # noqa: E402
 
 # What a build folder keeps from the ordinary build: the prepared shaders and pipelines, and the settings.
 CARRIED = ('shader-cache', 'pipeline-*.bin', 'shader-*.bin', 'seed-*.bin', 'totk.ini')
-HUB_FILES = ('RemoteHub.dll', 'Hub.dll', 'steam_api64.dll')
+# The Hub runtime/modrelay.c starts: on Linux the remote Hub only (its window is ModRelay's Launcher).
+HUB_FILES = ('RemoteHub.dll', 'Hub.dll', 'steam_api64.dll') if os.name == 'nt' else ('RemoteHub.so', 'libsteam_api.so')
 say = modrelay.say
 
 

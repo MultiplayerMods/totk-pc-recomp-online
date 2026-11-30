@@ -22,8 +22,8 @@ lift cache, gen/<mod>/lift_cache.json) and rewrites only those whose C changed, 
 those. A change of the mods' code cheats then costs a few seconds of lift and the chunks holding its sites, not a full
 lift or compile.
 
-With a ModRelay mod (--modrelay, docs/modrelay.md; Windows): modrelay/exefs/ (the ExeFS with the mod's patch applied,
-which totk.exe runs: build_game.py --exefs-folder) and the ModRelay Hub (Hub.dll, steam_api64.dll) next to totk.exe.
+With a ModRelay mod (--modrelay, docs/modrelay.md): modrelay/exefs/ (the ExeFS with the mod's patch applied, which
+totk.exe runs: build_game.py --exefs-folder) and the ModRelay Hub (HUB_FILES) next to totk.exe.
 
 Install folder build-cache/: cheats.status (tools/cheats.py), exefs.status and exefs.data (tools/exefs_patches.py),
 plugins.status (tools/exefs_plugins.py; plugins.stale is the game's list of plugins whose start differed) and
@@ -52,7 +52,7 @@ else:
 
 from . import ini, screens
 from . import layout as layouts
-from .layout import EXE, SUPPORTED, version_tag
+from .layout import EXE, SUPPORTED, WIN, version_tag
 from .runner import InstallError, Step
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'tools'))
@@ -1263,7 +1263,8 @@ def cheats_status(ctx):
 MODRELAY_PATCH = 'modrelay-patch.json'
 TITLE_ID = '0100F2C0115B6000'   # Tears of the Kingdom
 MODRELAY_EXEFS = 'modrelay/exefs'   # in the install folder: the ExeFS with the mod's patch applied
-HUB_FILES = ('RemoteHub.dll', 'Hub.dll', 'steam_api64.dll')
+# The Hub runtime/modrelay.c starts: on Linux the remote Hub only (its window is ModRelay's Launcher).
+HUB_FILES = ('RemoteHub.dll', 'Hub.dll', 'steam_api64.dll') if WIN else ('RemoteHub.so', 'libsteam_api.so')
 
 
 def modrelay_patch(ctx):
@@ -1530,8 +1531,8 @@ class Compile(Step):
     @staticmethod
     def hub(ctx):
         """The ModRelay Hub's files to put next to totk.exe: with a ModRelay mod, runtime/modrelay.c starts the Hub at
-        start, RemoteHub.dll (driven from the game's menu) else Hub.dll. Without them the player opens the Hub with
-        ModRelay's Launcher."""
+        start, RemoteHub.dll or RemoteHub.so (driven from the game's menu), else Hub.dll on Windows. Without them the
+        player opens the Hub with ModRelay's Launcher."""
         if modrelay_patch(ctx) is None:
             return ()
         folder = ctx.layout.modrelay_hub

@@ -74,7 +74,7 @@ MSYS2 = 'https://repo.msys2.org/mingw/ucrt64/'
 SDL_VERSION = '3.4.20'
 LLVM_VERSION = '20261020'
 MNG_COMMIT = 'b75be8cfa704df3701e86130c8ced268e79d6b11'   # MacNativeGames, the shader list (refs/MacNativeGames)
-MODRELAY_VERSION = '1.1.0'   # ModRelay (github.com/MultiplayerMods/ModRelay), the recomp toolkit and the Hub
+MODRELAY_VERSION = '1.1.1'   # ModRelay (github.com/MultiplayerMods/ModRelay), the recomp toolkit and the Hub
 # name: (url, sha256)
 PINS = {
     'python-embed': ('https://www.python.org/ftp/python/3.14.9/python-3.14.9-embed-amd64.zip',
@@ -107,13 +107,13 @@ PINS = {
     # ModRelay: the recomp toolkit from the tag's sources, the Hub from its Windows release (its Linux release for the
     # AppImage, tools/make_release_linux.py)
     'modrelay-src': (f'https://github.com/MultiplayerMods/ModRelay/archive/refs/tags/v{MODRELAY_VERSION}.tar.gz',
-                     '29422e3721c05c5593425fa3a24f05e2d168795684b96d55a17269f30905d339'),
+                     '538eb99c2ae20d5623512d5a6f5cbf24b9836d4894a94f055359e1c0858ee356'),
     'modrelay-win': (f'https://github.com/MultiplayerMods/ModRelay/releases/download/v{MODRELAY_VERSION}/'
                      f'ModRelay-{MODRELAY_VERSION}-Windows-x64.zip',
-                     '4b481b9667d1e991e086b768427247053dd1983cc42cc2247fdc7680a5df86d9'),
+                     '199bf28a940a296380f30e6df321b91a0190a81377da189cc8ff7d7cdf9d20ef'),
     'modrelay-linux': (f'https://github.com/MultiplayerMods/ModRelay/releases/download/v{MODRELAY_VERSION}/'
                        f'ModRelay-{MODRELAY_VERSION}-Linux-x64.tar.gz',
-                       '7505e04acda4d013b5ee87ad24b38eb9014552e2b8dd5944d1f4dd8d6ad07413'),
+                       '394af5341e95cbcadcd27860b7af9c13d3a4302b0e16c3176b93ac66047298b3'),
 }
 # The component MSI inside the python.org installer that carries Tcl/Tk and tkinter (Burn names its payloads a0..a27).
 TCLTK_PAYLOAD = ('a12', 'ac87609db3f715404dd41a989c2f1706ea1512f3d86217f938d11c63af8eb505')

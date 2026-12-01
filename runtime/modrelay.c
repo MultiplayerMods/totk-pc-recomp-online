@@ -70,8 +70,6 @@ static void open_hub(void) {
     }
     rt_log("modrelay: no Hub (" HUB_FILES ") next to the executable: open the Launcher on this process");
 }
-#else
-static void open_hub(void) {}
 #endif
 
 void rt_modrelay_init(Cpu *c) {

@@ -989,6 +989,19 @@ class KitTest(unittest.TestCase):
         self.assertEqual(ctx.layout.release, '1.1+def')
         self.assertFalse((self.dest / 'build-kit' / 'tools' / 'old-only').exists())
 
+    def test_the_kit_carries_the_modrelay_toolkit(self):
+        self.install()
+        self.assertTrue((self.dest / 'build-kit' / 'modrelay').is_dir())
+
+    def test_a_kit_without_modrelay_is_replaced(self):
+        # a kit copied by a setup whose KIT_ITEMS lacked modrelay/: same release, but the lift needs the toolkit
+        (self.setup / 'modrelay' / 'recomp').mkdir()
+        (self.setup / 'modrelay' / 'recomp' / 'f.txt').write_text('toolkit')
+        self.install()
+        steps.remove(self.dest / 'build-kit' / 'modrelay')
+        ctx, _ = self.install()
+        self.assertTrue((ctx.layout.modrelay).is_dir())
+
     def test_rebuild_command_is_relative_to_the_install_folder(self):
         ctx, _ = self.install()
         cmd = steps.rebuild_command(ctx)

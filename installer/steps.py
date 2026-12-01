@@ -891,7 +891,10 @@ class Kit(Step):
         if not layouts.is_release(kit):
             return False
         found = layouts.release_layout(kit)
-        return found.release == ctx.layout.release and not found.missing(getattr(ctx, 'cpu', 'v3'))
+        # A kit copied before KIT_ITEMS had modrelay/ lacks the ModRelay toolkit the lift runs from the kit
+        lacks_modrelay = ctx.layout.modrelay is not None and ctx.layout.modrelay.is_dir() and not found.modrelay.is_dir()
+        return (found.release == ctx.layout.release and not lacks_modrelay
+                and not found.missing(getattr(ctx, 'cpu', 'v3')))
 
     def run(self, ctx):
         layout, rep = ctx.layout, ctx.reporter
